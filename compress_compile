@@ -1,4 +1,4 @@
-version=2.1.0
+version=2.1.20
 
 GOOS=darwin GOARCH=arm64 go build -o askreditor
 tar -czf askreditor-${version}-darwin-arm64.tar.gz askreditor

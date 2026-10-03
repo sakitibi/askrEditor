@@ -20,7 +20,7 @@ func GetRandomEntry[K comparable, V any](m map[K]V) (K, V, bool) {
 	}
 
 	// ランダムにインデックスを選択
-	rand.Seed(time.Now().UnixNano())
+	rand.New(rand.NewSource(time.Now().UnixNano()))
 	randomKey := keys[rand.Intn(len(keys))]
 
 	return randomKey, m[randomKey], true
