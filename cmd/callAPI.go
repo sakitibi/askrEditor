@@ -12,7 +12,7 @@ import (
 )
 
 func callAPI(method, wikiSlug, pageSlug string, body map[string]string, accessToken string, apiKey string) (*http.Response, error) {
-	url := fmt.Sprintf("%s/%s/%s", auth.ApiBaseURL, wikiSlug, pageSlug)
+	url := fmt.Sprintf("%s?wiki_slug=%s&page_slug=%s", auth.ApiBaseURL, wikiSlug, pageSlug)
 
 	var reqBody io.Reader
 	if body != nil {

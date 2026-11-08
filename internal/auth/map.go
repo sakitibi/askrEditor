@@ -27,6 +27,18 @@ func GetRandomEntry[K comparable, V any](m map[K]V) (K, V, bool) {
 }
 
 func MapactionsFunc() map[string]string {
-	var Mapactions = map[string]string{}
+	var Mapactions = map[string]string{
+		"ようこそ を英語であらわせ":                 "welcome",
+		"〜に を英語であらわせ":                   "to",
+		"学校 を英語であらわせ":                   "school",
+		"数字 を英語であらわせ":                   "number",
+		"よく を英語であらわせ":                   "often",
+		"すみません を英語であらわせ(ピリオド無し)":        "Excuse me",
+		"xの値を求めろ x(11 + x) = 60":        "x = 4",
+		"xの値を求めろ x + 5x = 96":           "x = 16",
+		"〜ですね。 を英語であらわせ":                "Sounds",
+		"ちょっとまって を英語であらわせ(ピリオド無し)":      "Just a moment",
+		"xの値を求めろ  √(2026 - 1) - x = 96": "x = -51",
+	}
 	return Mapactions
 }

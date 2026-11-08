@@ -93,7 +93,7 @@ func savePage(page Page) error {
 
 func fetchPage(wikiSlug, pageSlug string) (*Page, error) {
 	// API v2 の URL 組み立て
-	url := fmt.Sprintf("%s/%s/%s", auth.ApiBaseURL, wikiSlug, pageSlug)
+	url := fmt.Sprintf("%s?wiki_slug=%s&page_slug=%s", auth.ApiBaseURL, wikiSlug, pageSlug)
 
 	resp, err := http.Get(url)
 	if err != nil {
@@ -124,7 +124,7 @@ func fetchPage(wikiSlug, pageSlug string) (*Page, error) {
 
 func fetchSlugs(wikiSlug string) ([]string, error) {
 	// 叩いているURLを可視化する
-	url := fmt.Sprintf("%s/%s", auth.ApiBaseURL, wikiSlug)
+	url := fmt.Sprintf("%s?wiki_slug=%s", auth.ApiBaseURL, wikiSlug)
 	fmt.Printf("DEBUG: Fetching slugs from: %s\n", url) // これで404のURLを特定
 
 	resp, err := http.Get(url)
