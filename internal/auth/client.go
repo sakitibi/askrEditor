@@ -13,7 +13,7 @@ import (
 	"github.com/sakitibi/askrEditor/internal/colors"
 )
 
-const ApiBaseURL = "https://asakura-wiki.vercel.app/api/wiki_v3/contents"
+const ApiBaseURL string = "https://asakura-wiki.vercel.app/api/wiki_v3/contents"
 
 type LoginResponse struct {
 	AccessToken  string `json:"access_token"`
