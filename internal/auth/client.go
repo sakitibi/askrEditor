@@ -4,11 +4,11 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 
 	"github.com/sakitibi/askrEditor/internal/colors"
 )
@@ -145,19 +145,75 @@ func loginAndSaveToken(email, password string) error {
 		return err
 	}
 
-	// 保存先
-	configDir, err := os.UserHomeDir()
-	if err != nil {
-		return err
-	}
-	configFile := filepath.Join(configDir, ".askreditor_token.json")
-
-	// 保存する
-	tokenData, _ := json.MarshalIndent(result, "", "  ")
-	if err := os.WriteFile(configFile, tokenData, 0600); err != nil {
+	if err := SaveToken(result); err != nil {
 		return err
 	}
 
 	colors.GreenPrintText("✅ Login successful, tokens saved")
+	return nil
+}
+
+func Refresh() error {
+	token, err := loadToken()
+	if err != nil {
+		colors.RedPrint("Token refresh error: %s", err)
+		return err
+	}
+	if token.RefreshToken == "" {
+		colors.RedPrint("Refresh token is missing, please run `askreditor login <email> <password>`")
+		return errors.New("refresh token is missing")
+	}
+
+	payload, err := json.Marshal(map[string]string{
+		"refresh_token": token.RefreshToken,
+	})
+	if err != nil {
+		colors.RedPrint("Failed to prepare token refresh request: %s", err)
+		return err
+	}
+	req, err := http.NewRequest(
+		http.MethodPost,
+		SupabaseURL+"/auth/v1/token?grant_type=refresh_token",
+		bytes.NewReader(payload),
+	)
+	if err != nil {
+		colors.RedPrint("Failed to create token refresh request: %s", err)
+		return err
+	}
+	req.Header.Set("apikey", SupabaseAnonKey)
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		colors.RedPrint("Token refresh request failed: %s", err)
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, readErr := io.ReadAll(resp.Body)
+		if readErr != nil {
+			colors.RedPrint("Token refresh failed with status %s: %s", resp.Status, readErr)
+			return readErr
+		}
+		colors.RedPrint("Token refresh failed with status %s: %s", resp.Status, body)
+		return errors.New("token refresh failed")
+	}
+
+	var result LoginResponse
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		colors.RedPrint("Failed to decode token refresh response: %s", err)
+		return err
+	}
+	if result.AccessToken == "" || result.RefreshToken == "" {
+		colors.RedPrint("Token refresh response did not contain both tokens")
+		return errors.New("token refresh response did not contain both tokens")
+	}
+	if err := SaveToken(result); err != nil {
+		colors.RedPrint("Failed to save refreshed tokens: %s", err)
+		return err
+	}
+
+	colors.GreenPrintText("✅ Tokens refreshed and saved")
 	return nil
 }

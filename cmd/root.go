@@ -11,7 +11,7 @@ import (
 
 func Execute() {
 	if len(os.Args) < 2 {
-		colors.RedPrintText("Usage: askreditor <clone|cloneall|push|login|version> ...")
+		colors.RedPrintText("Usage: askreditor <clone|cloneall|push|login|refresh|version> ...")
 		os.Exit(1)
 		return
 	}
@@ -53,6 +53,15 @@ func Execute() {
 		}
 		if err := auth.Login(os.Args[2], os.Args[3], subCommand); err != nil {
 			colors.RedPrint("Login error: %s", err)
+			os.Exit(1)
+		}
+	case "refresh":
+		if len(os.Args) != 2 {
+			colors.RedPrintText("Usage: askreditor refresh")
+			os.Exit(1)
+			return
+		}
+		if err := auth.Refresh(); err != nil {
 			os.Exit(1)
 		}
 	case "version":
